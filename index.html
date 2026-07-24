@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>🌴 Which Florida Animal Are You? (Taylor's Version) 🌴</title>
+
+	<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700&display=swap"
+		rel="stylesheet">
+
+	<style>
+		/* ==========================================================================
+           CSS VARIABLES & THEME
+           ========================================================================== */
+		:root {
+			--turquoise: #40E0D0;
+			--ocean-blue: #0077BE;
+			--sunset-orange: #FD5E53;
+			--coral-pink: #F88379;
+			--palm-green: #98FB98;
+			--sand-beige: #F5DEB3;
+			--white: #FFFFFF;
+
+			--text-color: #1A202C;
+			--card-bg: rgba(255, 255, 255, 0.75);
+			--card-border: rgba(255, 255, 255, 0.5);
+			--shadow: rgba(0, 0, 0, 0.2);
+
+			--font-ocean: 'Pacifico', cursive;
+			--font-main: 'Nunito', sans-serif;
+
+			--transition-speed: 0.4s;
+		}
+
+		body.rainbow-mode {
+			--turquoise: #00FFFF;
+			--ocean-blue: #0000FF;
+			--sunset-orange: #FF4500;
+			--coral-pink: #FF1493;
+			--palm-green: #39FF14;
+
+			--text-color: #FFFFFF;
+			--card-bg: rgba(0, 0, 0, 0.7);
+			--card-border: rgba(255, 255, 255, 0.3);
+			--shadow: rgba(0, 0, 0, 0.8);
+			filter: hue-rotate(90deg) saturate(200%);
+		}
+
+		/* ==========================================================================
+           RESET & GLOBAL STYLES
+           ========================================================================== */
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+			-webkit-tap-highlight-color: transparent;
+		}
+
+		body {
+			font-family: var(--font-main);
+			color: var(--text-color);
+			background: url('https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+			background-size: cover;
+			min-height: 100vh;
+			overflow-x: hidden;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			position: relative;
+			transition: all 1s ease;
+		}
+
+		body::before {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: rgba(0, 119, 190, 0.2);
+			z-index: 0;
+			pointer-events: none;
+		}
+
+		#bg-canvas {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			z-index: 1;
+			pointer-events: none;
+			overflow: hidden;
+		}
+
+		.bubble {
+			position: absolute;
+			bottom: -20px;
+			background: rgba(255, 255, 255, 0.4);
+			border-radius: 50%;
+			animation: floatUp linear infinite;
+		}
+
+		@keyframes floatUp {
+			0% {
+				transform: translateY(0) translateX(0);
+				opacity: 0;
+			}
+
+			10% {
+				opacity: 1;
+			}
+
+			90% {
+				opacity: 1;
+			}
+
+			100% {
+				transform: translateY(-110vh) translateX(30px);
+				opacity: 0;
+			}
+		}
+
+		/* ==========================================================================
+           MAIN CONTAINERS & GLASSMORPHISM
+           ========================================================================== */
+		main {
+			width: 100%;
+			max-width: 800px;
+			padding: 20px;
+			z-index: 10;
+		}
+
+		.glass-card {
+			background: var(--card-bg);
+			backdrop-filter: blur(15px);
+			-webkit-backdrop-filter: blur(15px);
+			border: 1px solid var(--card-border);
+			border-radius: 24px;
+			box-shadow: 0 15px 35px var(--shadow);
+			padding: 40px;
+			text-align: center;
+			transition: transform var(--transition-speed), opacity var(--transition-speed);
+		}
+
+		.hidden {
+			display: none !important;
+		}
+
+		.fade-out {
+			opacity: 0;
+			transform: scale(0.95);
+		}
+
+		.fade-in {
+			animation: fadeIn var(--transition-speed) forwards;
+		}
+
+		@keyframes fadeIn {
+			0% {
+				opacity: 0;
+				transform: translateY(20px);
+			}
+
+			100% {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* ==========================================================================
+           TYPOGRAPHY & UI ELEMENTS
+           ========================================================================== */
+		h1 {
+			font-family: var(--font-ocean);
+			font-size: 3.5rem;
+			margin-bottom: 10px;
+			color: var(--ocean-blue);
+			text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.9);
+			cursor: pointer;
+			user-select: none;
+			line-height: 1.2;
+		}
+
+		body.rainbow-mode h1 {
+			color: #fff;
+			text-shadow: 0 0 15px var(--ocean-blue);
+		}
+
+		h2 {
+			font-size: 1.8rem;
+			margin-bottom: 20px;
+			font-weight: 700;
+		}
+
+		p {
+			font-size: 1.2rem;
+			line-height: 1.6;
+			margin-bottom: 20px;
+			font-weight: 700;
+			color: #333;
+		}
+
+		body.rainbow-mode p {
+			color: #fff;
+		}
+
+		.btn {
+			background: linear-gradient(135deg, var(--turquoise), var(--ocean-blue));
+			color: var(--white);
+			border: none;
+			padding: 15px 30px;
+			font-size: 1.2rem;
+			font-weight: bold;
+			border-radius: 50px;
+			cursor: pointer;
+			box-shadow: 0 4px 15px rgba(0, 119, 190, 0.4);
+			transition: all 0.3s ease;
+			font-family: var(--font-main);
+		}
+
+		.btn:hover {
+			transform: translateY(-3px) scale(1.05);
+			box-shadow: 0 8px 25px rgba(0, 119, 190, 0.6);
+		}
+
+		.btn:active {
+			transform: translateY(1px);
+		}
+
+		.btn-secondary {
+			background: linear-gradient(135deg, var(--coral-pink), var(--sunset-orange));
+			box-shadow: 0 4px 15px rgba(253, 94, 83, 0.4);
+		}
+
+		.btn:disabled {
+			background: #aaa;
+			box-shadow: none;
+			cursor: not-allowed;
+			transform: none;
+		}
+
+		.options-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 15px;
+			margin-bottom: 30px;
+		}
+
+		.option-btn {
+			background: rgba(255, 255, 255, 0.7);
+			border: 2px solid transparent;
+			padding: 20px;
+			border-radius: 15px;
+			font-size: 1.1rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			color: var(--text-color);
+			font-family: var(--font-main);
+			text-align: left;
+			display: flex;
+			align-items: center;
+		}
+
+		body.rainbow-mode .option-btn {
+			background: rgba(0, 0, 0, 0.6);
+		}
+
+		.option-btn:hover {
+			background: rgba(255, 255, 255, 0.95);
+			transform: scale(1.02);
+			border-color: var(--turquoise);
+		}
+
+		.option-btn.selected {
+			background: var(--ocean-blue);
+			color: var(--white);
+			border-color: var(--turquoise);
+			box-shadow: 0 4px 15px rgba(0, 119, 190, 0.5);
+		}
+
+		.progress-container {
+			width: 100%;
+			height: 14px;
+			background: rgba(0, 0, 0, 0.1);
+			border-radius: 10px;
+			margin-bottom: 20px;
+			overflow: hidden;
+			position: relative;
+		}
+
+		.progress-bar {
+			height: 100%;
+			background: linear-gradient(90deg, var(--turquoise), var(--ocean-blue), var(--palm-green));
+			width: 0%;
+			transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+			border-radius: 10px;
+		}
+
+		.progress-text {
+			font-family: var(--font-ocean);
+			font-size: 1.3rem;
+			color: var(--ocean-blue);
+			margin-bottom: 5px;
+			letter-spacing: 1px;
+		}
+
+		#mute-btn {
+			position: fixed;
+			top: 20px;
+			right: 20px;
+			background: var(--card-bg);
+			border: 1px solid var(--card-border);
+			backdrop-filter: blur(5px);
+			font-size: 1.5rem;
+			padding: 12px;
+			border-radius: 50%;
+			cursor: pointer;
+			z-index: 100;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+			transition: transform 0.2s;
+		}
+
+		#mute-btn:hover {
+			transform: scale(1.1);
+		}
+
+		.quiz-controls {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 20px;
+		}
+
+		/* Spotify Card styling */
+		.spotify-container {
+			margin: 20px auto 30px auto;
+			max-width: 100%;
+			border-radius: 12px;
+			overflow: hidden;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		}
+
+		/* ==========================================================================
+           RESULT SCREEN
+           ========================================================================== */
+		.result-header {
+			font-size: 6rem;
+			margin: 10px 0;
+			animation: bounceIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		}
+
+		@keyframes bounceIn {
+			0% {
+				transform: scale(0);
+			}
+
+			50% {
+				transform: scale(1.2);
+			}
+
+			100% {
+				transform: scale(1);
+			}
+		}
+
+		.result-title {
+			font-family: var(--font-ocean);
+			font-size: 3rem;
+			color: var(--sunset-orange);
+			margin-bottom: 10px;
+			line-height: 1;
+		}
+
+		.result-layout {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 20px;
+			text-align: left;
+			margin-top: 30px;
+		}
+
+		@media (max-width: 600px) {
+			.result-layout {
+				grid-template-columns: 1fr;
+			}
+
+			h1 {
+				font-size: 2.8rem;
+			}
+		}
+
+		.stat-box {
+			background: rgba(255, 255, 255, 0.6);
+			padding: 15px;
+			border-radius: 15px;
+			border: 1px solid rgba(255, 255, 255, 0.8);
+			font-weight: 700;
+		}
+
+		body.rainbow-mode .stat-box {
+			background: rgba(0, 0, 0, 0.5);
+		}
+
+		.stat-title {
+			font-size: 1rem;
+			color: var(--ocean-blue);
+			text-transform: uppercase;
+			font-weight: 900;
+			margin-bottom: 5px;
+		}
+
+		.traits-container {
+			margin-top: 30px;
+			text-align: left;
+		}
+
+		.trait {
+			margin-bottom: 15px;
+		}
+
+		.trait-label {
+			display: flex;
+			justify-content: space-between;
+			font-weight: bold;
+			margin-bottom: 5px;
+		}
+
+		.trait-bar-bg {
+			width: 100%;
+			height: 12px;
+			background: rgba(0, 0, 0, 0.15);
+			border-radius: 6px;
+			overflow: hidden;
+		}
+
+		.trait-bar-fill {
+			height: 100%;
+			width: 0%;
+			border-radius: 6px;
+			transition: width 1.5s ease-out;
+		}
+
+		.action-buttons {
+			display: flex;
+			justify-content: center;
+			gap: 15px;
+			margin-top: 40px;
+			flex-wrap: wrap;
+		}
+
+		#confetti-canvas {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			z-index: 100;
+		}
+	</style>
+</head>
+
+<body>
+
+	<div id="bg-canvas" aria-hidden="true"></div>
+	<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+	<button id="mute-btn" aria-label="Toggle sound">🔊</button>
+
+	<main id="app">
+		<section id="home-screen" class="glass-card">
+			<h1 id="main-title" tabindex="0">Which Florida Animal Are You?</h1>
+			<h2>(Taylor's Version) ✨</h2>
+			<p>Are you chill like a manatee, fierce like a panther, or colorful like a flamingo? Take this 25-question
+				personality quiz to find out where you fit in the Florida ecosystem!</p>
+
+			<div class="spotify-container">
+				<iframe style="border-radius:12px"
+					src="https://open.spotify.com/embed/playlist/37i9dQZF1DX5KpP2LN299J?utm_source=generator&theme=0"
+					width="100%" height="152" frameBorder="0" allowfullscreen=""
+					allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy">
+				</iframe>
+			</div>
+
+			<button id="start-btn" class="btn">Start the Quiz 💖</button>
+		</section>
+
+		<section id="quiz-screen" class="glass-card hidden">
+			<div class="progress-text" id="progress-text">Question 1 of 25</div>
+			<div class="progress-container">
+				<div class="progress-bar" id="progress-bar" role="progressbar"></div>
+			</div>
+			<h2 id="question-text" aria-live="polite">Question text goes here?</h2>
+			<div class="options-grid" id="options-container"></div>
+			<div class="quiz-controls">
+				<button id="prev-btn" class="btn btn-secondary" style="visibility: hidden;">Back</button>
+				<button id="next-btn" class="btn" disabled>Next</button>
+			</div>
+		</section>
+
+		<section id="result-screen" class="glass-card hidden">
+			<h2 style="margin-bottom: 0;">You are a...</h2>
+			<div class="result-header" id="result-emoji">🐊</div>
+			<h1 class="result-title" id="result-name">Florida Alligator</h1>
+			<p id="result-desc" style="font-size: 1.3rem; font-style: italic;">Description goes here.</p>
+
+			<div class="result-layout">
+				<div class="stat-box">
+					<div class="stat-title">Strengths</div>
+					<div id="result-strengths">Strength</div>
+				</div>
+				<div class="stat-box">
+					<div class="stat-title">Weaknesses</div>
+					<div id="result-weaknesses">Weakness</div>
+				</div>
+				<div class="stat-box">
+					<div class="stat-title">Ideal Vacation</div>
+					<div id="result-vacation">Swamp resort</div>
+				</div>
+				<div class="stat-box">
+					<div class="stat-title">Life Motto</div>
+					<div id="result-motto">"See ya later!"</div>
+				</div>
+			</div>
+
+			<div class="stat-box" style="margin-top: 20px;">
+				<div class="stat-title">Fun Fact</div>
+				<div id="result-fact">Alligators have been around for millions of years.</div>
+			</div>
+
+			<div class="traits-container">
+				<h3
+					style="margin-bottom: 15px; font-family: var(--font-ocean); font-size: 1.8rem; color: var(--ocean-blue);">
+					Personality Profile</h3>
+				<div class="trait">
+					<div class="trait-label"><span>Adventure</span> <span id="val-adv">0%</span></div>
+					<div class="trait-bar-bg">
+						<div class="trait-bar-fill" id="bar-adv" style="background: var(--sunset-orange);"></div>
+					</div>
+				</div>
+				<div class="trait">
+					<div class="trait-label"><span>Kindness</span> <span id="val-kin">0%</span></div>
+					<div class="trait-bar-bg">
+						<div class="trait-bar-fill" id="bar-kin" style="background: var(--coral-pink);"></div>
+					</div>
+				</div>
+				<div class="trait">
+					<div class="trait-label"><span>Energy</span> <span id="val-ene">0%</span></div>
+					<div class="trait-bar-bg">
+						<div class="trait-bar-fill" id="bar-ene" style="background: var(--palm-green);"></div>
+					</div>
+				</div>
+				<div class="trait">
+					<div class="trait-label"><span>Creativity</span> <span id="val-cre">0%</span></div>
+					<div class="trait-bar-bg">
+						<div class="trait-bar-fill" id="bar-cre" style="background: var(--ocean-blue);"></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="action-buttons">
+				<button id="download-btn" class="btn">📸 Save Result</button>
+				<button id="restart-btn" class="btn btn-secondary">🔄 Play Again</button>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		/* ==========================================================================
+           DATA: ANIMALS & QUESTIONS
+           ========================================================================== */
+        const animals = {
+            alligator: { id: 'alligator', name: 'Florida Alligator', emoji: '🐊', desc: 'Fierce, observant, and deeply rooted in your environment. You are usually pretty chill, just lounging in the sun, until it is time to leap into action!', strengths: 'Confident, powerful, patient', weaknesses: 'Stubborn, sometimes misunderstood', vacation: 'A quiet cabin by a lake', snack: 'Anything meaty', weather: 'Hot and humid', destination: 'Everglades National Park', motto: '"Patience is power."', fact: 'Alligators can go through 3,000 teeth in a lifetime!', traits: { adv: 70, kin: 40, ene: 50, cre: 40 } },
+            turtle: { id: 'turtle', name: 'Sea Turtle', emoji: '🐢', desc: 'Wise, easygoing, and a true traveler. You go with the flow and carry your home with you wherever you roam.', strengths: 'Resilient, calm, adventurous', weaknesses: 'Can be slow to make decisions', vacation: 'Island hopping', snack: 'Seaweed chips (or regular chips)', weather: 'Warm ocean breezes', destination: 'Blowing Rocks Preserve', motto: '"Slow and steady wins the race."', fact: 'Sea turtles can hold their breath for several hours while resting.', traits: { adv: 80, kin: 85, ene: 30, cre: 60 } },
+            manatee: { id: 'manatee', name: 'Manatee', emoji: '🦭', desc: 'Gentle, friendly, and completely relaxed. You are a sweet soul who just wants to snack, take naps, and hang out in warm springs with friends.', strengths: 'Peaceful, loving, approachable', weaknesses: 'A bit lazy, easily distracted by food', vacation: 'Floating down a lazy river', snack: 'Fresh greens and salads', weather: 'Warm and sunny', destination: 'Crystal River', motto: '"Just keep floating."', fact: 'Manatees are closely related to elephants, not whales!', traits: { adv: 20, kin: 100, ene: 15, cre: 50 } },
+            flamingo: { id: 'flamingo', name: 'Flamingo', emoji: '🦩', desc: 'Fabulous, highly social, and always standing out. You love being around your flock and bring a pop of color to every situation.', strengths: 'Charismatic, balanced, trendy', weaknesses: 'Can be a little loud or dramatic', vacation: 'A lively beach resort', snack: 'Shrimp cocktail', weather: 'Bright and sunny', destination: 'Miami Beach', motto: '"Stand tall and be fabulous."', fact: 'Flamingos get their pink color from the beta-carotene in their crustacean diet.', traits: { adv: 50, kin: 70, ene: 80, cre: 90 } },
+            panther: { id: 'panther', name: 'Florida Panther', emoji: '🐆', desc: 'Mysterious, athletic, and fiercely independent. You prefer a tight-knit circle of friends and love exploring the wilderness on your own terms.', strengths: 'Independent, agile, observant', weaknesses: 'Secretive, avoids crowds', vacation: 'Backpacking off the grid', snack: 'Beef jerky', weather: 'Cool dusk/dawn', destination: 'Big Cypress National Preserve', motto: '"Move quietly, act boldly."', fact: 'Florida panthers are one of the most endangered mammals in the US.', traits: { adv: 90, kin: 40, ene: 85, cre: 60 } },
+            dolphin: { id: 'dolphin', name: 'Bottlenose Dolphin', emoji: '🐬', desc: 'Playful, highly intelligent, and the life of the party! You love games, communicating with others, and surfing the waves of life.', strengths: 'Smart, communicative, joyful', weaknesses: 'Gets bored easily', vacation: 'Waterpark or cruise ship', snack: 'Sushi', weather: 'Sunny with waves', destination: 'Clearwater Beach', motto: '"Dive into happiness!"', fact: 'Dolphins have names for each other—they use distinct whistles to identify individuals.', traits: { adv: 85, kin: 85, ene: 95, cre: 80 } },
+            otter: { id: 'otter', name: 'River Otter', emoji: '🦦', desc: 'Mischievous, energetic, and completely adorable. You are constantly busy, inventing new games, and making everyone around you laugh.', strengths: 'Curious, playful, adaptable', weaknesses: 'Can\'t sit still', vacation: 'Camping by a river', snack: 'Fish sticks', weather: 'Rain or shine', destination: 'Wekiwa Springs', motto: '"Work hard, play harder."', fact: 'Otters have a special pocket of loose skin to store their favorite rock.', traits: { adv: 75, kin: 75, ene: 100, cre: 85 } },
+            osprey: { id: 'osprey', name: 'Osprey', emoji: '🦅', desc: 'Focused, sharp, and always looking at the big picture. You are goal-oriented, successful, and love having a high vantage point.', strengths: 'Determined, skilled, visionary', weaknesses: 'Can be overly intense', vacation: 'Skydiving or mountain climbing', snack: 'High-protein energy bar', weather: 'Clear skies', destination: 'Sanibel Island', motto: '"Keep your eyes on the prize."', fact: 'An osprey has reversible outer toes to help them firmly grasp fish.', traits: { adv: 85, kin: 50, ene: 75, cre: 60 } },
+            pelican: { id: 'pelican', name: 'Brown Pelican', emoji: '🪶', desc: 'Quirky, resourceful, and a bit clumsy on land but graceful in your element. You know exactly what you want and dive headfirst to get it.', strengths: 'Bold, distinctive, generous', weaknesses: 'Sometimes bites off more than they can chew', vacation: 'Fishing trip off a pier', snack: 'A massive seafood platter', weather: 'Breezy coastal weather', destination: 'Key West', motto: '"Dive right in!"', fact: 'A pelican’s pouch can hold up to 3 gallons of water!', traits: { adv: 65, kin: 60, ene: 60, cre: 70 } },
+            tarpon: { id: 'tarpon', name: 'Tarpon', emoji: '🐟', desc: 'Strong, flashy, and legendary. Known as the "Silver King," you are highly respected, love putting on a show, and never go down without a fight.', strengths: 'Athletic, show-stopping, resilient', weaknesses: 'Stubborn, loves to show off', vacation: 'Deep sea adventure', snack: 'Salty snacks', weather: 'Warm summer nights', destination: 'Boca Grande', motto: '"Shine bright under pressure."', fact: 'Tarpon can roll at the surface and breathe atmospheric air to survive in low-oxygen water.', traits: { adv: 75, kin: 40, ene: 90, cre: 50 } },
+            deer: { id: 'deer', name: 'Key Deer', emoji: '🦌', desc: 'Tiny, unique, and incredibly sweet. You thrive in your specific little niche, love your hometown, and are fiercely protected by those who love you.', strengths: 'Endearing, gentle, unique', weaknesses: 'Shy, easily spooked', vacation: 'A quiet tropical island retreat', snack: 'Berries and leaves', weather: 'Tropical sunshine', destination: 'National Key Deer Refuge (Big Pine Key)', motto: '"Small but mighty."', fact: 'Key deer are the smallest subspecies of the North American white-tailed deer.', traits: { adv: 40, kin: 95, ene: 50, cre: 75 } },
+            spoonbill: { id: 'spoonbill', name: 'Roseate Spoonbill', emoji: '🩷', desc: 'Artistic, highly unique, and impossible to ignore. You don\'t do things the normal way, and your unique approach makes the world more beautiful.', strengths: 'Creative, striking, eccentric', weaknesses: 'Picky, sensitive', vacation: 'An art retreat by the marsh', snack: 'Gourmet tapas', weather: 'Golden hour lighting', destination: 'Tampa Bay Estuaries', motto: '"Be uniquely you."', fact: 'They swing their spoon-shaped bills side to side in the water to feel for prey.', traits: { adv: 50, kin: 65, ene: 55, cre: 100 } }
+        };
+
+        const questions = [
+            { q: "What is your absolute favorite vacation style?", opts: [ { t: "Luxury resort & spa", a: ['flamingo', 'spoonbill'] }, { t: "Action-packed theme parks", a: ['otter', 'dolphin'] }, { t: "Quiet cabin in nature", a: ['panther', 'deer', 'alligator'] }, { t: "Sailing & island hopping", a: ['turtle', 'tarpon', 'manatee'] } ] },
+            { q: "Choose your ideal Florida weather:", opts: [ { t: "Hot, humid, and sunny ☀️", a: ['alligator', 'flamingo'] }, { t: "A dramatic afternoon thunderstorm ⛈️", a: ['panther', 'tarpon'] }, { t: "A cool ocean breeze 🌬️", a: ['turtle', 'pelican'] }, { t: "Warm spring water temperatures 💧", a: ['manatee', 'otter'] } ] },
+            { q: "What's your go-to vacation food?", opts: [ { t: "Huge seafood platter", a: ['pelican', 'osprey'] }, { t: "A fresh, crisp salad", a: ['manatee', 'deer'] }, { t: "Steak or a massive burger", a: ['alligator', 'panther'] }, { t: "Colorful tropical fruit", a: ['flamingo', 'spoonbill'] } ] },
+            { q: "You need a quick snack. What are you grabbing?", opts: [ { t: "Salty chips", a: ['turtle', 'tarpon'] }, { t: "Sweet candy", a: ['dolphin', 'otter'] }, { t: "Beef jerky", a: ['alligator', 'panther'] }, { t: "Gourmet trail mix", a: ['spoonbill', 'deer'] } ] },
+            { q: "Are you an early bird or a night owl?", opts: [ { t: "Early bird catching the sunrise", a: ['osprey', 'pelican'] }, { t: "Night owl prowling around", a: ['panther', 'tarpon'] }, { t: "I nap constantly throughout the day", a: ['manatee', 'alligator'] }, { t: "I adapt to whenever the party is!", a: ['dolphin', 'flamingo'] } ] },
+            { q: "What was/is your favorite subject in school?", opts: [ { t: "P.E. / Gym", a: ['tarpon', 'panther'] }, { t: "Art / Drama", a: ['spoonbill', 'flamingo'] }, { t: "Science / Biology", a: ['turtle', 'osprey'] }, { t: "Recess / Socializing", a: ['otter', 'dolphin'] } ] },
+            { q: "Pick a dream job:", opts: [ { t: "CEO or Leader", a: ['alligator', 'osprey'] }, { t: "Artist or Designer", a: ['spoonbill', 'flamingo'] }, { t: "Teacher or Counselor", a: ['manatee', 'deer'] }, { t: "Entertainer or Athlete", a: ['dolphin', 'tarpon'] } ] },
+            { q: "What color palette speaks to your soul?", opts: [ { t: "Neon pinks and bright corals", a: ['flamingo', 'spoonbill'] }, { t: "Deep greens and earthy browns", a: ['alligator', 'panther'] }, { t: "Ocean blues and turquoises", a: ['dolphin', 'tarpon'] }, { t: "Soft sand and seafoam greens", a: ['manatee', 'turtle'] } ] },
+            { q: "How adventurous are you?", opts: [ { t: "I'll try anything once! Skydiving? Let's go!", a: ['panther', 'osprey', 'tarpon'] }, { t: "I like fun adventures, but nothing too scary.", a: ['otter', 'dolphin'] }, { t: "I prefer a slow, steady journey.", a: ['turtle', 'deer'] }, { t: "Adventure? No thanks, I'm taking a nap.", a: ['manatee', 'alligator'] } ] },
+            { q: "Favorite season (even if Florida only has two)?", opts: [ { t: "Summer (Bring the heat!)", a: ['alligator', 'flamingo'] }, { t: "Winter (I like it mild and cool)", a: ['panther', 'manatee'] }, { t: "Spring (Everything is blooming!)", a: ['deer', 'spoonbill'] }, { t: "Fall (Migration and change!)", a: ['turtle', 'osprey'] } ] },
+            { q: "What would your friends say is your defining trait?", opts: [ { t: "I'm the funny one", a: ['otter', 'dolphin'] }, { t: "I'm the reliable/chill one", a: ['manatee', 'turtle'] }, { t: "I'm the trendy/stylish one", a: ['flamingo', 'spoonbill'] }, { t: "I'm the fierce/protective one", a: ['panther', 'alligator'] } ] },
+            { q: "What's your favorite activity at the beach?", opts: [ { t: "Surfing or playing in the waves", a: ['dolphin', 'tarpon'] }, { t: "Building elaborate sandcastles", a: ['otter', 'spoonbill'] }, { t: "Sunbathing on a towel", a: ['alligator', 'flamingo'] }, { t: "Snorkeling and looking at fish", a: ['pelican', 'turtle'] } ] },
+            { q: "Pick a classic Florida dessert:", opts: [ { t: "Key Lime Pie", a: ['deer', 'pelican'] }, { t: "A massive ice cream sundae", a: ['otter', 'dolphin'] }, { t: "Fresh strawberries", a: ['manatee', 'turtle'] }, { t: "I don't like sweets, give me savory", a: ['alligator', 'panther'] } ] },
+            { q: "What's your ideal weekend hobby?", opts: [ { t: "Photography or painting", a: ['spoonbill', 'flamingo'] }, { t: "Hiking or kayaking", a: ['turtle', 'panther'] }, { t: "Team sports or video games", a: ['otter', 'tarpon'] }, { t: "Sleeping or reading a book", a: ['manatee', 'deer'] } ] },
+            { q: "Favorite ocean creature (besides the one you might be!)?", opts: [ { t: "Shark (Powerful!)", a: ['alligator', 'panther'] }, { t: "Jellyfish (Mesmerizing!)", a: ['spoonbill', 'turtle'] }, { t: "Seahorse (Cute!)", a: ['deer', 'manatee'] }, { t: "Whale (Majestic!)", a: ['osprey', 'dolphin'] } ] },
+            { q: "Favorite ride at a theme park?", opts: [ { t: "The tallest, fastest rollercoaster", a: ['tarpon', 'osprey'] }, { t: "The lazy river or boat ride", a: ['manatee', 'alligator'] }, { t: "The teacups or bumper cars", a: ['otter', 'dolphin'] }, { t: "A beautiful scenic carousel", a: ['flamingo', 'spoonbill'] } ] },
+            { q: "What kind of music gets you going?", opts: [ { t: "Pop / Top 40 dance hits", a: ['flamingo', 'dolphin'] }, { t: "Chill acoustic / Reggae", a: ['manatee', 'turtle'] }, { t: "Rock / High energy", a: ['tarpon', 'panther'] }, { t: "Indie / Alternative", a: ['spoonbill', 'otter'] } ] },
+            { q: "If you had a pet, what would it be?", opts: [ { t: "A loyal dog", a: ['dolphin', 'deer'] }, { t: "An independent cat", a: ['panther', 'osprey'] }, { t: "A colourful parrot", a: ['flamingo', 'spoonbill'] }, { t: "A low-maintenance reptile", a: ['alligator', 'turtle'] } ] },
+            { q: "How do you handle big crowds?", opts: [ { t: "I love them! Center of attention!", a: ['flamingo', 'tarpon'] }, { t: "They're fine, I just hang with my crew.", a: ['dolphin', 'otter'] }, { t: "I hate them, get me out of here.", a: ['panther', 'alligator'] }, { t: "I politely smile but want to leave.", a: ['deer', 'manatee'] } ] },
+            { q: "Pick a refreshing drink:", opts: [ { t: "Iced sweet tea", a: ['alligator', 'deer'] }, { t: "A bright pink fruit smoothie", a: ['flamingo', 'spoonbill'] }, { t: "Ice cold water", a: ['manatee', 'turtle'] }, { t: "Sports drink / Electrolytes", a: ['tarpon', 'otter'] } ] },
+            { q: "What's your favorite type of game to play?", opts: [ { t: "Physical sports (Football, volleyball)", a: ['tarpon', 'dolphin'] }, { t: "Strategy board games", a: ['osprey', 'panther'] }, { t: "Party games (Charades, Uno)", a: ['otter', 'flamingo'] }, { t: "Co-op games where everyone wins", a: ['manatee', 'deer'] } ] },
+            { q: "You find a seashell on the beach. What does it look like?", opts: [ { t: "A perfectly smooth, giant conch shell", a: ['turtle', 'pelican'] }, { t: "A bright pink and orange scallop", a: ['flamingo', 'spoonbill'] }, { t: "A sharp, jagged shark tooth", a: ['alligator', 'panther'] }, { t: "A handful of tiny, shiny coquina shells", a: ['otter', 'deer'] } ] },
+            { q: "Best vacation memory?", opts: [ { t: "Watching an incredible sunset", a: ['turtle', 'manatee'] }, { t: "Winning a competition or game", a: ['tarpon', 'osprey'] }, { t: "Laughing so hard my stomach hurt", a: ['dolphin', 'otter'] }, { t: "Taking the perfect aesthetic photo", a: ['flamingo', 'spoonbill'] } ] },
+            { q: "Favorite place in Florida?", opts: [ { t: "The deep swamplands", a: ['alligator', 'panther'] }, { t: "The Florida Keys", a: ['deer', 'pelican'] }, { t: "Orlando / Theme Park capital", a: ['otter', 'dolphin'] }, { t: "The beautiful Gulf Coast beaches", a: ['manatee', 'turtle', 'tarpon'] } ] },
+            { q: "Finally, pick the emoji that speaks to you right now:", opts: [ { t: "😎 Cool and confident", a: ['alligator', 'tarpon'] }, { t: "🤪 Silly and chaotic", a: ['otter', 'dolphin'] }, { t: "✨ Sparkly and aesthetic", a: ['flamingo', 'spoonbill'] }, { t: "😴 Sleepy and peaceful", a: ['manatee', 'turtle'] } ] }
+        ];
+
+        /* ==========================================================================
+           STATE & DOM ELEMENTS
+           ========================================================================== */
+        let state = { currentQ: 0, answers: new Array(questions.length).fill(null), scores: {}, isMuted: false, titleClicks: 0 };
+        Object.keys(animals).forEach(key => state.scores[key] = 0);
+
+        const screens = { home: document.getElementById('home-screen'), quiz: document.getElementById('quiz-screen'), result: document.getElementById('result-screen') };
+        const bgCanvas = document.getElementById('bg-canvas');
+        const muteBtn = document.getElementById('mute-btn');
+        const mainTitle = document.getElementById('main-title');
+        
+        let audioCtx;
+
+        /* ==========================================================================
+           BACKGROUND BUBBLES
+           ========================================================================== */
+        function createBackgroundElements() {
+            for(let i=0; i<20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                bubble.style.left = `${Math.random() * 100}vw`;
+                const size = Math.random() * 25 + 10;
+                bubble.style.width = `${size}px`; bubble.style.height = `${size}px`;
+                bubble.style.animationDuration = `${Math.random() * 6 + 6}s`;
+                bubble.style.animationDelay = `${Math.random() * 5}s`;
+                bgCanvas.appendChild(bubble);
+            }
+        }
+        createBackgroundElements();
+
+        /* ==========================================================================
+           SOUND EFFECTS (Web audio for UI clicks)
+           ========================================================================== */
+        function initSFX() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            if (state.isMuted || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            if (type === 'bubble') {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine'; osc.frequency.setValueAtTime(400, now); osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+                gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            }
+        }
+
+        // Mute logic handles UI sounds only (Spotify controls its own volume via embed)
+        muteBtn.addEventListener('click', () => {
+            state.isMuted = !state.isMuted;
+            muteBtn.innerText = state.isMuted ? '🔇' : '🔊';
+        });
+
+        /* ==========================================================================
+           EASTER EGG
+           ========================================================================== */
+        mainTitle.addEventListener('click', () => {
+            state.titleClicks++;
+            if (state.titleClicks === 5) {
+                document.body.classList.add('rainbow-mode');
+                fireConfetti();
+                state.titleClicks = 0; 
+            }
+        });
+
+        /* ==========================================================================
+           QUIZ LOGIC
+           ========================================================================== */
+        function switchScreen(from, to) {
+            screens[from].classList.add('fade-out');
+            setTimeout(() => {
+                screens[from].classList.add('hidden'); screens[from].classList.remove('fade-out');
+                screens[to].classList.remove('hidden'); screens[to].classList.add('fade-in');
+                setTimeout(() => screens[to].classList.remove('fade-in'), 400);
+            }, 400);
+        }
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            initSFX();
+            switchScreen('home', 'quiz');
+            renderQuestion();
+        });
+
+        function renderQuestion() {
+            const q = questions[state.currentQ];
+            document.getElementById('progress-text').innerText = `Question ${state.currentQ + 1} of ${questions.length}`;
+            const percent = ((state.currentQ) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            const qText = document.getElementById('question-text');
+            qText.innerText = q.q; qText.classList.remove('fade-in'); void qText.offsetWidth; qText.classList.add('fade-in');
+
+            const optionsContainer = document.getElementById('options-container'); optionsContainer.innerHTML = '';
+            
+            q.opts.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn'); btn.innerText = opt.t; btn.onclick = () => selectOption(index);
+                if (state.answers[state.currentQ] === index) btn.classList.add('selected');
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('prev-btn').style.visibility = state.currentQ > 0 ? 'visible' : 'hidden';
+            updateNextButton();
+        }
+
+        function selectOption(index) {
+            playSound('bubble');
+            state.answers[state.currentQ] = index;
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((b, i) => { i === index ? b.classList.add('selected') : b.classList.remove('selected'); });
+            updateNextButton();
+            if (state.currentQ < questions.length - 1) setTimeout(() => handleNext(), 400);
+        }
+
+        function updateNextButton() {
+            const nextBtn = document.getElementById('next-btn');
+            if (state.answers[state.currentQ] !== null) {
+                nextBtn.removeAttribute('disabled'); nextBtn.innerText = state.currentQ === questions.length - 1 ? 'See Results!' : 'Next';
+            } else { nextBtn.setAttribute('disabled', 'true'); nextBtn.innerText = 'Next'; }
+        }
+
+        function handleNext() {
+            if (state.answers[state.currentQ] === null) return;
+            if (state.currentQ < questions.length - 1) { state.currentQ++; renderQuestion(); } 
+            else { calculateResults(); }
+        }
+
+        document.getElementById('next-btn').addEventListener('click', handleNext);
+        document.getElementById('prev-btn').addEventListener('click', () => { if (state.currentQ > 0) { state.currentQ--; renderQuestion(); } });
+
+        /* ==========================================================================
+           RESULTS LOGIC
+           ========================================================================== */
+        function calculateResults() {
+            Object.keys(animals).forEach(key => state.scores[key] = 0);
+            state.answers.forEach((ansIndex, qIndex) => { questions[qIndex].opts[ansIndex].a.forEach(animalKey => state.scores[animalKey] += 1); });
+            let topScore = -1, topAnimals = [];
+            for (const [animal, score] of Object.entries(state.scores)) {
+                if (score > topScore) { topScore = score; topAnimals = [animal]; } else if (score === topScore) { topAnimals.push(animal); }
+            }
+            showResults(topAnimals[Math.floor(Math.random() * topAnimals.length)]);
+        }
+
+        function showResults(animalKey) {
+            const animal = animals[animalKey];
+            document.getElementById('result-emoji').innerText = animal.emoji;
+            document.getElementById('result-name').innerText = animal.name;
+            document.getElementById('result-desc').innerText = `"${animal.desc}"`;
+            document.getElementById('result-strengths').innerText = animal.strengths;
+            document.getElementById('result-weaknesses').innerText = animal.weaknesses;
+            document.getElementById('result-vacation').innerText = animal.vacation;
+            document.getElementById('result-motto').innerText = animal.motto;
+            document.getElementById('result-fact').innerText = animal.fact;
+
+            switchScreen('quiz', 'result');
+            fireConfetti();
+            setTimeout(() => {
+                animateBar('adv', animal.traits.adv); animateBar('kin', animal.traits.kin);
+                animateBar('ene', animal.traits.ene); animateBar('cre', animal.traits.cre);
+            }, 500);
+            state.finalResult = animal;
+        }
+
+        function animateBar(trait, targetValue) {
+            const bar = document.getElementById(`bar-${trait}`); const val = document.getElementById(`val-${trait}`);
+            bar.style.width = `${targetValue}%`; let current = 0;
+            const interval = setInterval(() => {
+                if (current >= targetValue) { clearInterval(interval); val.innerText = `${targetValue}%`; } 
+                else { current += 2; if(current > targetValue) current = targetValue; val.innerText = `${current}%`; }
+            }, 30);
+        }
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            state.currentQ = 0; state.answers = new Array(questions.length).fill(null);
+            document.querySelectorAll('.trait-bar-fill').forEach(bar => bar.style.width = '0%');
+            document.querySelectorAll('.trait-label span:nth-child(2)').forEach(span => span.innerText = '0%');
+            switchScreen('result', 'home');
+        });
+
+        /* ==========================================================================
+           CONFETTI
+           ========================================================================== */
+        const confCanvas = document.getElementById('confetti-canvas'); const ctxConf = confCanvas.getContext('2d');
+        let confPieces = [], confAnimationId;
+        function fireConfetti() {
+            confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; confPieces = [];
+            const colors = ['#40E0D0', '#0077BE', '#FD5E53', '#F88379', '#98FB98', '#F5DEB3', '#FFFFFF'];
+            for(let i = 0; i < 150; i++) {
+                confPieces.push({
+                    x: Math.random() * confCanvas.width, y: Math.random() * confCanvas.height - confCanvas.height,
+                    w: Math.random() * 10 + 5, h: Math.random() * 10 + 5, c: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2, vx: Math.random() * 2 - 1, rot: Math.random() * 360, rs: Math.random() * 5 - 2.5
+                });
+            }
+            if (confAnimationId) cancelAnimationFrame(confAnimationId);
+            animateConfetti();
+        }
+        function animateConfetti() {
+            ctxConf.clearRect(0, 0, confCanvas.width, confCanvas.height); let active = false;
+            confPieces.forEach(p => {
+                if (p.y < confCanvas.height) {
+                    active = true; p.y += p.vy; p.x += p.vx; p.rot += p.rs;
+                    ctxConf.save(); ctxConf.translate(p.x, p.y); ctxConf.rotate((p.rot * Math.PI) / 180);
+                    ctxConf.fillStyle = p.c; ctxConf.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctxConf.restore();
+                }
+            });
+            if (active) confAnimationId = requestAnimationFrame(animateConfetti); else ctxConf.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        }
+        window.addEventListener('resize', () => { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; });
+
+        /* ==========================================================================
+           DOWNLOAD RESULT
+           ========================================================================== */
+        document.getElementById('download-btn').addEventListener('click', () => {
+            const animal = state.finalResult; if (!animal) return;
+            const dlCanvas = document.createElement('canvas'); dlCanvas.width = 800; dlCanvas.height = 1000;
+            const ctx = dlCanvas.getContext('2d');
+            const grd = ctx.createLinearGradient(0, 0, 800, 1000);
+            grd.addColorStop(0, '#e0f7fa'); grd.addColorStop(0.5, '#80deea'); grd.addColorStop(1, '#ffccbc');
+            ctx.fillStyle = grd; ctx.fillRect(0, 0, 800, 1000);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'; ctx.beginPath(); ctx.roundRect(50, 50, 700, 900, 30); ctx.fill();
+
+            function wrapText(context, text, x, y, maxWidth, lineHeight) {
+                const words = text.split(' '); let line = ''; let currentY = y;
+                for(let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    if (context.measureText(testLine).width > maxWidth && n > 0) { context.fillText(line, x, currentY); line = words[n] + ' '; currentY += lineHeight; } else { line = testLine; }
+                }
+                context.fillText(line, x, currentY); return currentY + lineHeight;
+            }
+
+            ctx.textAlign = 'center'; ctx.font = '24px "Nunito", sans-serif'; ctx.fillStyle = '#0077BE';
+            ctx.fillText('🌴 Which Florida Animal Are You? 🌴', 400, 100);
+            ctx.font = '120px sans-serif'; ctx.fillText(animal.emoji, 400, 260);
+            ctx.font = 'bold 48px "Pacifico", cursive'; ctx.fillStyle = '#FD5E53'; ctx.fillText(animal.name, 400, 340);
+            ctx.font = 'italic 20px "Nunito", sans-serif'; ctx.fillStyle = '#333333'; let nextY = wrapText(ctx, `"${animal.desc}"`, 400, 400, 600, 30);
+
+            ctx.textAlign = 'left'; const leftX = 100, rightX = 420, boxWidth = 280, startY = nextY + 30;
+            function drawStatBox(title, content, x, y) {
+                ctx.fillStyle = 'rgba(0, 119, 190, 0.1)'; ctx.beginPath(); ctx.roundRect(x, y, boxWidth, 100, 15); ctx.fill();
+                ctx.font = 'bold 16px "Nunito", sans-serif'; ctx.fillStyle = '#0077BE'; ctx.fillText(title.toUpperCase(), x + 15, y + 30);
+                ctx.font = '18px "Nunito", sans-serif'; ctx.fillStyle = '#333333'; wrapText(ctx, content, x + 15, y + 60, boxWidth - 30, 22);
+            }
+            drawStatBox('Strengths', animal.strengths, leftX, startY); drawStatBox('Weaknesses', animal.weaknesses, rightX, startY);
+            drawStatBox('Ideal Vacation', animal.vacation, leftX, startY + 120); drawStatBox('Life Motto', animal.motto, rightX, startY + 120);
+
+            const factY = startY + 240;
+            ctx.fillStyle = 'rgba(0, 119, 190, 0.1)'; ctx.beginPath(); ctx.roundRect(leftX, factY, 600, 80, 15); ctx.fill();
+            ctx.font = 'bold 16px "Nunito", sans-serif'; ctx.fillStyle = '#0077BE'; ctx.fillText('FUN FACT', leftX + 15, factY + 30);
+            ctx.font = '18px "Nunito", sans-serif'; ctx.fillStyle = '#333333'; ctx.fillText(animal.fact, leftX + 15, factY + 55);
+
+            const traitsY = factY + 120;
+            ctx.font = 'bold 24px "Pacifico", cursive'; ctx.fillStyle = '#0077BE'; ctx.fillText('Personality Profile', leftX, traitsY);
+            function drawBar(label, val, y, color) {
+                ctx.font = 'bold 16px "Nunito", sans-serif'; ctx.fillStyle = '#333'; ctx.fillText(label, leftX, y);
+                ctx.textAlign = 'right'; ctx.fillText(`${val}%`, 700, y); ctx.textAlign = 'left';
+                ctx.fillStyle = '#EEEEEE'; ctx.beginPath(); ctx.roundRect(leftX, y + 10, 600, 14, 7); ctx.fill();
+                ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(leftX, y + 10, (val / 100) * 600, 14, 7); ctx.fill();
+            }
+            drawBar('Adventure', animal.traits.adv, traitsY + 40, '#FD5E53'); drawBar('Kindness', animal.traits.kin, traitsY + 85, '#F88379');
+            drawBar('Energy', animal.traits.ene, traitsY + 130, '#98FB98'); drawBar('Creativity', animal.traits.cre, traitsY + 175, '#0077BE');
+
+            const a = document.createElement('a'); a.href = dlCanvas.toDataURL('image/png'); a.download = `my-florida-animal-${animal.id}.png`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        });
+	</script>
+</body>
+
+</html>
